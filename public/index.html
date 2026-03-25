@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Request Form</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f4f4f5;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 620px;
+    overflow: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    padding: 32px 36px 28px;
+    color: white;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .header p  { font-size: 14px; opacity: 0.85; }
+
+  .form-body { padding: 32px 36px; display: flex; flex-direction: column; gap: 20px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 13px; font-weight: 600; color: #374151; }
+  label .req { color: #ef4444; margin-left: 2px; }
+  .hint { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+
+  input[type="text"], input[type="url"], input[type="date"], textarea {
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #111827;
+    background: #fafafa;
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .stakeholder-group { display: flex; flex-direction: column; gap: 8px; }
+  .stakeholder-row   { display: flex; gap: 8px; align-items: center; }
+  .stakeholder-row input { flex: 1; }
+  .btn-remove {
+    background: none; border: none; cursor: pointer;
+    color: #9ca3af; font-size: 18px; line-height: 1; padding: 4px;
+    border-radius: 4px; transition: color .1s;
+  }
+  .btn-remove:hover { color: #ef4444; }
+  .btn-add {
+    align-self: flex-start; background: none;
+    border: 1.5px dashed #d1d5db; color: #6366f1;
+    font-size: 13px; font-weight: 500; padding: 7px 14px;
+    border-radius: 8px; cursor: pointer; transition: all .15s;
+  }
+  .btn-add:hover { border-color: #6366f1; background: #f0f0ff; }
+
+  .submit-btn {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white; border: none; border-radius: 10px;
+    padding: 14px; font-size: 15px; font-weight: 600;
+    cursor: pointer; width: 100%; margin-top: 4px;
+    transition: opacity .15s, transform .1s;
+  }
+  .submit-btn:hover:not(:disabled) { opacity: .92; transform: translateY(-1px); }
+  .submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+  .status-msg {
+    display: none; border-radius: 10px; padding: 14px 16px;
+    font-size: 14px; font-weight: 500; text-align: center;
+  }
+  .status-msg.success { background:#ecfdf5; color:#065f46; border:1.5px solid #6ee7b7; display:block; }
+  .status-msg.error   { background:#fef2f2; color:#991b1b; border:1.5px solid #fca5a5; display:block; }
+
+  .divider { border: none; border-top: 1px solid #f3f4f6; margin: 4px 0; }
+
+  .notion-link {
+    text-align: center; padding: 0 36px 28px;
+    font-size: 13px; color: #9ca3af;
+  }
+  .notion-link a { color:#6366f1; text-decoration:none; font-weight:500; }
+  .notion-link a:hover { text-decoration:underline; }
+
+  @media (max-width:480px) {
+    .form-body, .header { padding: 24px 20px; }
+    .row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h1>📋 Project Request</h1>
+    <p>Submit a new project — it'll be added to the tracker automatically.</p>
+  </div>
+
+  <div class="form-body">
+    <div id="statusMsg" class="status-msg"></div>
+
+    <div class="field">
+      <label>Project Name <span class="req">*</span></label>
+      <input type="text" id="projectName" placeholder="e.g. Q3 Campaign Landing Page">
+    </div>
+
+    <div class="field">
+      <label>Description <span class="req">*</span></label>
+      <textarea id="description" placeholder="What is this project about? What are the goals?"></textarea>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Timeline</label>
+        <input type="text" id="timeline" placeholder="e.g. 3 weeks, March–April">
+      </div>
+      <div class="field">
+        <label>Budget</label>
+        <input type="text" id="budget" placeholder="e.g. $5,000 or TBD">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Request Date</label>
+        <input type="date" id="requestDate">
+      </div>
+      <div class="field">
+        <label>Due Date</label>
+        <input type="date" id="dueDate">
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="field">
+      <label>Stakeholders</label>
+      <div class="stakeholder-group" id="stakeholders">
+        <div class="stakeholder-row">
+          <input type="text" placeholder="Name or email">
+          <button class="btn-remove" onclick="removeStakeholder(this)" title="Remove">×</button>
+        </div>
+      </div>
+      <button class="btn-add" onclick="addStakeholder()">+ Add stakeholder</button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="field">
+      <label>Supporting Docs & Assets</label>
+      <input type="url" id="supportingDocs" placeholder="https://drive.google.com/…">
+      <span class="hint">Link to a shared folder, brief, or any relevant files</span>
+    </div>
+
+    <div class="field">
+      <label>Notes</label>
+      <textarea id="notes" placeholder="Anything else the team should know?"></textarea>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitForm()">Submit Project Request</button>
+  </div>
+
+  <div class="notion-link">
+    View all projects → <a href="https://www.notion.so/32e4a69cb09281aea4f3c27920be9b2a" target="_blank">Open Notion Tracker</a>
+  </div>
+</div>
+
+<script>
+// Points to the Vercel serverless function in the same deployment
+const API_URL = "/api/submit-project";
+
+function addStakeholder() {
+  const group = document.getElementById("stakeholders");
+  const row = document.createElement("div");
+  row.className = "stakeholder-row";
+  row.innerHTML = `<input type="text" placeholder="Name or email"><button class="btn-remove" onclick="removeStakeholder(this)" title="Remove">×</button>`;
+  group.appendChild(row);
+}
+function removeStakeholder(btn) {
+  const group = document.getElementById("stakeholders");
+  if (group.children.length > 1) btn.parentElement.remove();
+}
+function getStakeholders() {
+  return Array.from(document.querySelectorAll("#stakeholders input"))
+    .map(i => i.value.trim()).filter(Boolean).join(", ");
+}
+function showStatus(msg, type) {
+  const el = document.getElementById("statusMsg");
+  el.textContent = msg;
+  el.className = `status-msg ${type}`;
+  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function submitForm() {
+  const projectName = document.getElementById("projectName").value.trim();
+  const description = document.getElementById("description").value.trim();
+  if (!projectName) { showStatus("⚠️ Project Name is required.", "error"); return; }
+  if (!description) { showStatus("⚠️ Description is required.", "error"); return; }
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "Submitting…";
+  document.getElementById("statusMsg").className = "status-msg";
+
+  const payload = {
+    projectName,
+    description,
+    stakeholders:   getStakeholders(),
+    timeline:       document.getElementById("timeline").value.trim(),
+    budget:         document.getElementById("budget").value.trim(),
+    requestDate:    document.getElementById("requestDate").value,
+    dueDate:        document.getElementById("dueDate").value,
+    supportingDocs: document.getElementById("supportingDocs").value.trim(),
+    notes:          document.getElementById("notes").value.trim(),
+  };
+
+  try {
+    const res  = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      showStatus("✅ Project submitted! It's now live in your Notion tracker.", "success");
+      btn.textContent = "Submitted!";
+      btn.style.background = "linear-gradient(135deg,#059669,#10b981)";
+    } else {
+      throw new Error(data.error || "Unexpected error");
+    }
+  } catch (err) {
+    showStatus(`❌ Submission failed: ${err.message}`, "error");
+    btn.disabled = false;
+    btn.textContent = "Submit Project Request";
+    btn.style.background = "";
+  }
+}
+
+document.getElementById("requestDate").value = new Date().toISOString().split("T")[0];
+</script>
+</body>
+</html>
